@@ -1,0 +1,47 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { laravel: '10.*', testbench: '8.*', pest: '2.*', php: '8.1' }
+          - { laravel: '10.*', testbench: '8.*', pest: '2.*', php: '8.3' }
+          - { laravel: '11.*', testbench: '9.*', pest: '3.*', php: '8.2' }
+          - { laravel: '11.*', testbench: '9.*', pest: '3.*', php: '8.4' }
+          - { laravel: '12.*', testbench: '10.*', pest: '3.*', php: '8.2' }
+          - { laravel: '12.*', testbench: '10.*', pest: '4.*', php: '8.4' }
+          - { laravel: '13.*', testbench: '11.*', pest: '4.*', php: '8.3' }
+          - { laravel: '13.*', testbench: '11.*', pest: '4.*', php: '8.5' }
+
+    name: PHP ${{ matrix.php }} / Laravel ${{ matrix.laravel }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php: ${{ matrix.php }}
+          coverage: none
+
+      # Laravel 10 and 11 are end of life. Composer blocks versions with open security advisories,
+      # so allow them here, only to prove the package still works for apps that run them.
+      - name: Allow end-of-life Laravel versions
+        if: startsWith(matrix.laravel, '10') || startsWith(matrix.laravel, '11')
+        run: composer config policy.advisories.block false
+
+      - name: Install dependencies
+        run: |
+          composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" "pestphp/pest:${{ matrix.pest }}" --dev --no-interaction --no-update
+          composer update --prefer-dist --no-interaction --with-all-dependencies
+
+      - name: Run tests
+        run: vendor/bin/pest
