@@ -1,10 +1,19 @@
 # Laravel Auth Token Fallback
 
+[![Tests](https://github.com/bankork/laravel-auth-token-fallback/actions/workflows/tests.yml/badge.svg)](https://github.com/bankork/laravel-auth-token-fallback/actions/workflows/tests.yml)
+[![Latest Version](https://img.shields.io/packagist/v/bankork/laravel-auth-token-fallback.svg)](https://packagist.org/packages/bankork/laravel-auth-token-fallback)
+[![License](https://img.shields.io/packagist/l/bankork/laravel-auth-token-fallback.svg)](LICENSE.md)
+
 Some hosts (often cPanel servers) strip the `Authorization` header before PHP sees it. Every Bearer call then returns 401, and Basic client credentials on Passport's `/oauth/token` fail with `invalid_request` ("Check the `client_id` parameter"). Custom headers get through.
 
 This package lets clients send the same credential a second time in `X-Auth-Token`. It puts the value back into `Authorization` before anything else reads the request, so Passport, Sanctum, JWT packages and `$request->bearerToken()` work as normal.
 
-Supports Laravel 10, 11, 12 and 13 on PHP 8.1 and later.
+| Laravel | PHP |
+|---|---|
+| 10 | 8.1 to 8.3 |
+| 11 | 8.2 to 8.4 |
+| 12 | 8.2 to 8.5 |
+| 13 | 8.3 to 8.5 |
 
 ## How it works
 
@@ -24,6 +33,8 @@ composer require bankork/laravel-auth-token-fallback
 ```
 
 That's all you need. The service provider is discovered automatically and adds the middleware to the **start of the global middleware stack**. It covers every route, including those outside the `api` group such as `/oauth/token`.
+
+**Already have your own copy of this middleware?** Remove it and its registration in `bootstrap/app.php` or `app/Http/Kernel.php`, so the fallback runs only once.
 
 Publishing the config is optional:
 
@@ -98,6 +109,8 @@ Http::withToken($token)->withHeaders(['X-Auth-Token' => "Bearer {$token}"])->get
 ```bash
 composer test
 ```
+
+This repository uses SHA-256 git object IDs. Cloning it, or installing with `composer require --prefer-source`, needs git 2.29 or newer. Normal installs download a zip and are not affected.
 
 ## License
 
