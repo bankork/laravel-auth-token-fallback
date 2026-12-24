@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/bankork/laravel-auth-token-fallback/actions/workflows/tests.yml/badge.svg)](https://github.com/bankork/laravel-auth-token-fallback/actions/workflows/tests.yml)
 [![Latest Version](https://img.shields.io/packagist/v/bankork/laravel-auth-token-fallback.svg)](https://packagist.org/packages/bankork/laravel-auth-token-fallback)
-[![License](https://img.shields.io/packagist/l/bankork/laravel-auth-token-fallback.svg)](LICENSE.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE.md)
 
 Some hosts (often cPanel servers) strip the `Authorization` header before PHP sees it. Every Bearer call then returns 401, and Basic client credentials on Passport's `/oauth/token` fail with `invalid_request` ("Check the `client_id` parameter"). Custom headers get through.
 
