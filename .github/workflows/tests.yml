@@ -39,7 +39,7 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          php: ${{ matrix.php }}
+          php-version: ${{ matrix.php }}
           coverage: none
 
       # Laravel 10 and 11 are end of life. Composer blocks versions with open security advisories,
